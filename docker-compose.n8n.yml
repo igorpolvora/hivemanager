@@ -1,0 +1,70 @@
+version: '3.8'
+
+services:
+  # n8n - Automation Engine
+  n8n:
+    image: n8nio/n8n:latest-alpine
+    container_name: hive-n8n
+    restart: unless-stopped
+    ports:
+      - "5678:3000"
+    environment:
+      - N8N_PROTOCOL=http
+      - N8N_HOST=localhost
+      - N8N_PORT=3000
+      - N8N_EDITOR_BASE_URL=http://localhost:5678/
+      - N8N_WEBHOOK_TUNNEL_URL=http://localhost:5678/
+      - GENERIC_TIMEZONE=America/Sao_Paulo
+      - TZ=America/Sao_Paulo
+      - DB_TYPE=sqlite
+      - DB_SQLITE_DATABASE=/data/database.sqlite
+      - NODE_ENV=development
+      - N8N_LOG_LEVEL=debug
+      - N8N_METRICS=false
+      - N8N_USER_MANAGEMENT_DISABLED=false
+      # Webhook Integration
+      - HR_AUTOMATION_WEBHOOK_SECRET=${N8N_WEBHOOK_SECRET:-your-secret-here}
+      - HR_AUTOMATION_WEBHOOK_URL=${HR_AUTOMATION_URL:-http://localhost:3000/api/webhooks/new-employee}
+    volumes:
+      - n8n-data:/data
+    networks:
+      - hive-network
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/health', (r) => {if (r.statusCode !== 200) throw new Error(r.statusCode)})"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+  # PostgreSQL - Opcional (para maior escala)
+  postgres:
+    image: postgres:16-alpine
+    container_name: hive-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: n8n
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
+      POSTGRES_DB: n8n
+      TZ: America/Sao_Paulo
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - hive-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U n8n"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # Descomente para usar PostgreSQL ao invés de SQLite
+    # profiles:
+    #   - postgres
+
+volumes:
+  n8n-data:
+    driver: local
+  postgres-data:
+    driver: local
+
+networks:
+  hive-network:
+    driver: bridge

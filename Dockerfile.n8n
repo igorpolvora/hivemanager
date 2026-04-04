@@ -1,0 +1,38 @@
+# Dockerfile otimizado para n8n no Railway
+# Baseado em alpine para diminuir tamanho da imagem (~200MB)
+
+FROM n8nio/n8n:latest-alpine
+
+# Metadados
+LABEL maintainer="HR Automation"
+LABEL description="n8n instance for HR Automation workflows on Railway"
+
+# Variáveis de ambiente padrão
+ENV N8N_PROTOCOL=https \
+    N8N_PORT=3000 \
+    GENERIC_TIMEZONE=America/Sao_Paulo \
+    TZ=America/Sao_Paulo \
+    NODE_ENV=production \
+    N8N_METRICS=true \
+    N8N_LOG_LEVEL=warn \
+    DB_TYPE=sqlite \
+    DB_SQLITE_DATABASE=/data/database.sqlite \
+    N8N_USER_MANAGEMENT_DISABLED=false \
+    N8N_HIRING_BANNER_ENABLED=false
+
+# Criar diretório de dados
+RUN mkdir -p /data && \
+    chmod 755 /data
+
+# Volume para persistência de dados
+VOLUME ["/data"]
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=5 \
+    CMD node -e "require('http').get('http://localhost:3000/health', (r) => {if (r.statusCode !== 200) throw new Error(r.statusCode)})"
+
+# Port
+EXPOSE 3000
+
+# Comando de inicialização
+CMD ["n8n", "start"]
