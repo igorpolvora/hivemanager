@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import type { Database } from "@/types/database";
 
-// @ts-expect-error - CookieOptions from next/headers internal API
+
 export const createSupabaseServerClient = async () => {
   const cookieStore = await cookies();
 
