@@ -45,5 +45,6 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
 );
 Select.displayName = "Select";
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export const SelectItem = ({ value, children }: SelectItemProps) => null;
 SelectItem.displayName = "SelectItem";

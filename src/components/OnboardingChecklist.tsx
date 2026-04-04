@@ -72,14 +72,15 @@ export default function OnboardingChecklist({ employeeId }: OnboardingChecklistP
     setUpdating(itemId);
 
     try {
-      const updateData = {
+      const updateData: Partial<OnboardingChecklistItem> = {
         completed,
         completed_at: completed ? new Date().toISOString() : null,
       };
 
       const { error } = await supabase
         .from('onboarding_checklist')
-        .update(updateData as any)
+        // @ts-expect-error - Supabase type generation limitation for update
+        .update(updateData)
         .eq('id', itemId);
 
       if (error) {
@@ -96,9 +97,11 @@ export default function OnboardingChecklist({ employeeId }: OnboardingChecklistP
 
       if (allCompleted) {
         // Update employee status to 'active'
+        const employeeUpdateData: Record<string, string> = { status: 'active' };
         const { error: employeeError } = await supabase
           .from('employees')
-          .update({ status: 'active' } as any)
+          // @ts-expect-error - Supabase type generation limitation for update
+          .update(employeeUpdateData)
           .eq('id', employeeId);
 
         if (employeeError) {

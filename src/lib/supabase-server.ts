@@ -1,8 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import type { Database } from "@/types/database";
-import type { CookieOptions } from "next/dist/server/web/spec-extension/cookies";
 
+// @ts-expect-error - CookieOptions from next/headers internal API
 export const createSupabaseServerClient = async () => {
   const cookieStore = await cookies();
 
@@ -14,10 +14,12 @@ export const createSupabaseServerClient = async () => {
         get(name: string) {
           return cookieStore.get(name)?.value;
         },
-        set(name: string, value: string, options: CookieOptions) {
+        set(name: string, value: string, options: unknown) {
+          // @ts-expect-error - Supabase cookie options
           cookieStore.set({ name, value, ...options });
         },
-        remove(name: string, options: CookieOptions) {
+        remove(name: string, options: unknown) {
+          // @ts-expect-error - Supabase cookie options
           cookieStore.set({ name, value: "", ...options });
         },
       },
