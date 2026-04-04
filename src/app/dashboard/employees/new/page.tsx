@@ -152,6 +152,39 @@ export default function NewEmployeePage() {
         alert("Colaborador criado, mas erro ao criar checklist de onboarding");
       }
 
+      // Send to n8n for automation (new employee workflow)
+      try {
+        const managerEmail = data.manager_id
+          ? managers.find((m) => m.id === data.manager_id)?.email
+          : undefined;
+
+        const n8nPayload = {
+          employee_id: (employeeData as any).id,
+          full_name: data.full_name,
+          email: data.email,
+          role: data.role,
+          department: data.department,
+          hire_date: data.hire_date,
+          manager_email: managerEmail,
+        };
+
+        const response = await fetch("/api/send-to-n8n", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(n8nPayload),
+        });
+
+        if (!response.ok) {
+          console.warn("Failed to send to n8n:", await response.text());
+          // Don't fail the entire operation if n8n fails
+        } else {
+          console.log("Successfully sent employee data to n8n");
+        }
+      } catch (n8nError) {
+        console.warn("Error sending to n8n:", n8nError);
+        // Don't fail the entire operation if n8n fails
+      }
+
       router.push("/dashboard/employees");
     } catch (error) {
       console.error("Submit error:", error);
