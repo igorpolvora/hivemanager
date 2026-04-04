@@ -1,4 +1,4 @@
-# HiveManager
+# Hive Manager
 
 > Sistema de automação do ciclo de vida do colaborador — da admissão ao desligamento.
 
